@@ -3,6 +3,7 @@ const axios = require('axios');
 
 const BIRDEYE_API_KEY = process.env.BIRDEYE_API_KEY || '501a88b7a89c44938046adbeec3471d6';
 const BASE_URL = 'https://public-api.birdeye.so';
+const BACKEND_URL = process.env.RAILWAY_STATIC_URL || 'http://localhost:3000';
 
 // Configuration
 const MIN_PRICE_CHANGE = 0.20; // 20%
@@ -50,6 +51,31 @@ async function searchBigMovers() {
         const priceChange = token.priceChange24h || token.price_change_24h || 0;
         return Math.abs(priceChange) >= MIN_PRICE_CHANGE;
       });
+      
+      // Format tokens for backend API
+      const formattedMovers = bigMovers.map(token => ({
+        address: token.address,
+        symbol: token.symbol,
+        name: token.name,
+        price: token.price,
+        priceChange: token.priceChange24h || 0, // This will need actual price change calculation
+        priceChangePercent: token.priceChange24h || 0,
+        volume24h: token.v24hUSD,
+        imageUrl: token.logoURI || token.imageUrl,
+        timestamp: new Date().toISOString()
+      }));
+      
+      // Send to backend API for caching
+      if (formattedMovers.length > 0) {
+        try {
+          await axios.post(`${BACKEND_URL}/api/update-movers`, {
+            movers: formattedMovers
+          });
+          console.log(`✅ Updated backend with ${formattedMovers.length} big movers`);
+        } catch (error) {
+          console.error('❌ Error updating backend:', error.message);
+        }
+      }
       
       if (bigMovers.length > 0) {
         console.log(`✅ Found ${bigMovers.length} tokens with ${MIN_PRICE_CHANGE * 100}%+ movement:`);
