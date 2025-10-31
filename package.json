@@ -1,0 +1,30 @@
+{
+  "name": "token-tracker-backend",
+  "version": "1.0.0",
+  "description": "Backend for Solana token tracker - constant search for tokens with 20% movement",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "worker": "node worker.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "solana",
+    "token",
+    "tracker",
+    "birdeye"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.0",
+    "node-cron": "^3.0.0",
+    "pg": "^8.11.0"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}
+
